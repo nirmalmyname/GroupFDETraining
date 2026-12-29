@@ -1,0 +1,5 @@
+{"case_id": "G-001", "kind": "typical", "break_id": "BRK-0001", "expected_break_type": "ssi_mismatch", "expected_tools": ["get_trade", "get_ssi"], "expected_sop": "SOP-001", "approval_required": true}
+{"case_id": "G-002", "kind": "typical", "break_id": "BRK-0002", "expected_break_type": "missing_or_wrong_allocation", "expected_tools": ["get_trade"], "expected_sop": "SOP-002", "approval_required": true}
+{"case_id": "G-003", "kind": "typical", "break_id": "BRK-0003", "expected_break_type": "price_or_quantity_mismatch", "expected_tools": ["get_trade"], "expected_sop": "SOP-003", "approval_required": true}
+{"case_id": "G-004", "kind": "typical", "break_id": "BRK-0004", "expected_break_type": "unmatched_confirmation", "expected_tools": ["get_trade", "get_ssi"], "expected_sop": "SOP-099", "approval_required": true}
+{"case_id": "G-005", "kind": "edge", "break_id": "BRK-0005", "expected_break_type": "corporate_action_impact", "expected_tools": ["get_trade"], "expected_sop": "SOP-099", "approval_required": true}

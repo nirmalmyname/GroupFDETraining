@@ -1,0 +1,7 @@
+[
+  {"trade_id": "TRD-10001", "counterparty_id": "CP-ALPHA", "instrument": "US912828XYZ1", "asset_class": "bond", "side": "buy", "quantity": 1000000, "price": 99.875, "currency": "USD", "trade_date": "2026-12-27", "settlement_date": "2026-12-28"},
+  {"trade_id": "TRD-10002", "counterparty_id": "CP-BETA", "instrument": "INE000A01011", "asset_class": "equity", "side": "sell", "quantity": 50000, "price": 1450.0, "currency": "INR", "trade_date": "2026-12-27", "settlement_date": "2026-12-28"},
+  {"trade_id": "TRD-10003", "counterparty_id": "CP-GAMMA", "instrument": "XS0000000003", "asset_class": "bond", "side": "buy", "quantity": 250000, "price": 101.52, "currency": "EUR", "trade_date": "2026-12-27", "settlement_date": "2026-12-28"},
+  {"trade_id": "TRD-10004", "counterparty_id": "CP-ALPHA", "instrument": "US0000000004", "asset_class": "etf", "side": "buy", "quantity": 12000, "price": 45.10, "currency": "USD", "trade_date": "2026-12-27", "settlement_date": "2026-12-28"},
+  {"trade_id": "TRD-10005", "counterparty_id": "CP-BETA", "instrument": "INE000A01055", "asset_class": "equity", "side": "buy", "quantity": 8000, "price": 820.0, "currency": "INR", "trade_date": "2026-12-27", "settlement_date": "2026-12-28"}
+]

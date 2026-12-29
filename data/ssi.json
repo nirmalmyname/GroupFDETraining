@@ -1,0 +1,5 @@
+[
+  {"counterparty_id": "CP-ALPHA", "counterparty_name": "Alpha Capital Markets (synthetic)", "custodian": "Custodian One", "bic": "ALPHXXXXXXX", "account_number": "ACCT-11112222", "currency": "USD"},
+  {"counterparty_id": "CP-BETA", "counterparty_name": "Beta Securities (synthetic)", "custodian": "Custodian Two", "bic": "BETAXXXXXXX", "account_number": "ACCT-33334444", "currency": "INR"},
+  {"counterparty_id": "CP-GAMMA", "counterparty_name": "Gamma Bank (synthetic)", "custodian": "Custodian Three", "bic": "GAMMXXXXXXX", "account_number": "ACCT-55556666", "currency": "EUR"}
+]

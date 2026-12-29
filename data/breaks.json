@@ -1,0 +1,42 @@
+[
+  {
+    "break_id": "BRK-0001",
+    "trade_id": "TRD-10001",
+    "counterparty_id": "CP-ALPHA",
+    "description": "Counterparty SSI shows a different custodian account than our record for this USD bond trade.",
+    "raised_at": "2026-12-28T09:15:00Z",
+    "status": "open"
+  },
+  {
+    "break_id": "BRK-0002",
+    "trade_id": "TRD-10002",
+    "counterparty_id": "CP-BETA",
+    "description": "Block trade of 50,000 shares received without allocation across the three fund accounts.",
+    "raised_at": "2026-12-28T09:40:00Z",
+    "status": "open"
+  },
+  {
+    "break_id": "BRK-0003",
+    "trade_id": "TRD-10003",
+    "counterparty_id": "CP-GAMMA",
+    "description": "Confirmation price 101.25 does not match booked price 101.52.",
+    "raised_at": "2026-12-28T10:05:00Z",
+    "status": "open"
+  },
+  {
+    "break_id": "BRK-0004",
+    "trade_id": "TRD-10004",
+    "counterparty_id": "CP-ALPHA",
+    "description": "Counterparty has not affirmed the confirmation; affirmation is late.",
+    "raised_at": "2026-12-28T10:30:00Z",
+    "status": "open"
+  },
+  {
+    "break_id": "BRK-0005",
+    "trade_id": "TRD-10005",
+    "counterparty_id": "CP-BETA",
+    "description": "Pending trade affected by a 2-for-1 stock split announced yesterday (corporate action).",
+    "raised_at": "2026-12-28T11:00:00Z",
+    "status": "open"
+  }
+]

@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+backend/.out/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+
+# Secrets & local config - never commit
+.env
+.env.*
+!.env.example
+*.pem
+.aws/
+
+# Editors / notebooks
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
