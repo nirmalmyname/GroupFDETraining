@@ -1,4 +1,4 @@
-# 02-value — Problem statement and success criteria (Sprint 1, increments 1.5 and 1.4)
+# 02-value — Problem statement, success criteria and process map (Sprint 1, increments 1.5, 1.4 and 1.6)
 
 > **SYNTHETIC DATA.** Northbridge Securities and every number here are fictional, produced for the
 > FDE training role-play. Figures come from the role-played interviews in
@@ -7,9 +7,10 @@
 **Status:**
 - Problem statement: draft v1, Day 3. To be read to the client role-player in Lab 2.
 - Success criteria: draft v1, Day 2.
+- Process map: as-is and to-be v1, Day 3.
 
-**Not here yet:** the process maps, value narrative, ROI model (1.6) and token and cost model (1.7)
-are added to this folder later.
+**Not here yet:** the value narrative and ROI model v1 (rest of 1.6), and the token and cost model
+(1.7), are added to this folder later.
 
 **Contents**
 
@@ -29,6 +30,13 @@ are added to this folder later.
 7. [How the metrics connect](#7-how-the-metrics-connect)
 8. [Traceability to what we heard](#8-traceability-to-what-we-heard)
 9. [Open items before sign-off](#9-open-items-before-sign-off)
+
+- **Part C — Process map (1.6)**
+  - [C1. As-is map: handling a break today](#c1-as-is-map-handling-a-break-today)
+  - [C2. Marks on the as-is map](#c2-marks-on-the-as-is-map)
+  - [C3. To-be map: the option we lean towards](#c3-to-be-map-the-option-we-lean-towards)
+  - [C4. The gap: what changes, what stays human](#c4-the-gap-what-changes-what-stays-human)
+  - [C5. Open questions the maps raised](#c5-open-questions-the-maps-raised)
 
 ---
 
@@ -454,3 +462,146 @@ flowchart LR
 | 4 | Can today's rework or reopen rate be measured? | Settlement MI | G1 baseline |
 | 5 | Agree a pilot cohort (break types, analysts) and a comparison group | Head of Ops + ops lead | O1, P1, P2 method |
 | 6 | Sign off the definitions (not the scores) | Head of Ops (outcome, ops), compliance (guardrails, gates) | Problem statement (1.5) |
+
+---
+
+# Part C — Process map (increment 1.6, maps only)
+
+Method from the Day 3 deck:
+- Draw the work the way analysts do it, in their own words.
+- Mark where time, waits and handoffs pile up, with a source on every mark.
+- Redraw it for the option we lean towards, showing every point where a person approves.
+
+The gap between the two maps is the value story, and the list of what must be built.
+
+Sources: discovery interviews ([`../01-discovery/README.md`](../01-discovery/README.md)), the
+systems inventory (discovery §5.2) and the criteria sheet (Part B). Markers are S / M / A as
+elsewhere. **Step timings are A** until we time 10 tickets (assumption A1 in Part A).
+
+## C1. As-is map: handling a break today
+
+Five steps in three swimlanes. ⚠ marks a pain point.
+
+```mermaid
+flowchart LR
+  subgraph EXT["Counterparty and systems"]
+    X1["Matching platform flags a break<br/>~1,200 a day (S)"]
+    X2["Counterparty replies<br/>⚠ free-form, forwarded text"]
+    X3["Settlement Core<br/>batch in 18:00 IST, response by 20:00"]
+  end
+  subgraph AN["Settlement analyst"]
+    A1["1 Break flagged<br/>read one-line ticket"]
+    A2["2 Read the SOP<br/>⚠ 40+ pages, SOPs conflict"]
+    A3["3 Check records<br/>⚠ four screens: trade capture,<br/>SSI DB, confirmation PDF, wiki"]
+    A4["4 Email the counterparty<br/>⚠ drafted from scratch"]
+    A5["5 Resolve<br/>update ticket, add batch line"]
+  end
+  subgraph RV["Senior analyst / compliance"]
+    R1["Four-eyes review in shared mailbox<br/>⚠ evidence is only a cc"]
+    R2["Escalation ~35% (S)<br/>⚠ ~1/3 precautionary"]
+  end
+  X1 --> A1 --> A2 --> A3 --> A4 --> R1 --> X2
+  X2 -- "⚠ wait: the clock runs" --> A5 --> X3
+  A2 -. "unsure or new joiner" .-> R2
+  A3 -. "doesn't fit SOP" .-> R2
+  R2 -. "guidance" .-> A4
+  X3 -. "⚠ found late: misses cut-off, trade fails" .-> X1
+```
+
+In the ops lead's words: *"Four screens, one email, and then you wait. The waiting is where the
+clock runs."*
+
+## C2. Marks on the as-is map
+
+| Step | Analyst hands-on (A) | Wait / handoff | Pain marked | Source |
+|------|----------------------|----------------|-------------|--------|
+| 1 Break flagged | 0.5 min | — | One-line reason only; ~1,200 a day; +30–40% on rebalance days (S) | Ops dashboard (S); Head of Ops |
+| 2 Read the SOP | 3 min (longer for new joiners) | Handoff to a senior if unsure | 40+ pages, tribal knowledge, conflicting SOPs; 3-month ramp for new joiners | Ops wiki; ops lead (S) |
+| 3 Check records | 5 min | — | Four systems, no single view | Systems inventory; ops lead walk-through (S) |
+| 4 Email the counterparty | 3 min to draft | **Handoff:** senior four-eyes review (time **UNKNOWN**). **Wait:** counterparty reply, ~8.5 min of the 22 elapsed (A = 22 − 13.5) | Drafted from scratch; account numbers have leaked (~2 near-misses a quarter, S); four-eyes evidence is a cc | Ops lead; compliance (S) |
+| 5 Resolve or escalate | 2 min (ticket, batch line) | **Handoff:** ~35% escalated (S), ~1 in 7 of those to compliance (S). Batch at 18:00 IST | Breaks found late miss the batch → ~6% open after T+2 (S) | Ticket tags; ageing report; ops lead |
+| **Total** | **13.5 min** hands-on (S range 12–15) | **22 min** elapsed (S, ticket timestamps) | | |
+
+## C3. To-be map: the option we lean towards
+
+The Day 5 options matrix (1.8) compares the three options. For the **pilot slice** (SSI mismatch and
+missing or wrong allocation) we lean towards **Option B: a deterministic workflow with
+language-model steps** for classifying and drafting. Our reasons:
+
+- Both break types follow a fixed pattern: "check the reference record, then email" (ops lead).
+- The steps are predictable and auditable, which matters most to compliance.
+- The allocation check is a rule; the model is used only to classify the break and draft the message.
+
+Option C (an agent with an approval gate) gives the **same human touchpoints on this map**. It
+differs inside the "Copilot" lane, where an agent would choose its own tools and steps. The brief
+builds that in Sprint 2.
+
+```mermaid
+flowchart LR
+  subgraph EXT["Counterparty and systems"]
+    X1["Matching platform flags a break"]
+    X2["Counterparty replies<br/>untrusted input"]
+    X3["Settlement Core<br/>batch in 18:00 IST, response by 20:00"]
+  end
+  subgraph CP["Copilot: prepares, never sends or writes"]
+    C1["Classify break type<br/>in slice? else manual path"]
+    C2["Gather facts read-only:<br/>trade, SSI (masked), confirmation"]
+    C3["Retrieve SOP section<br/>cite doc and section"]
+    C4["Propose resolution<br/>and draft message (masked)"]
+    C5["Audit record:<br/>sources, tools, draft, decisions"]
+  end
+  subgraph HU["Analyst and senior (people decide)"]
+    H1["👤 Analyst reviews facts,<br/>citation and draft"]
+    H2["👤 Analyst: approve / edit / reject<br/>named, recorded"]
+    H3["👤 Senior four-eyes approval<br/>named, recorded (replaces the cc)"]
+    H4["Analyst resolves: ticket prefilled,<br/>batch line submitted as today"]
+    H5["Manual path, as today"]
+  end
+  X1 --> C1 --> C2 --> C3 --> C4 --> H1 --> H2
+  C1 -. "out of slice" .-> H5
+  C4 -. "low confidence, SOP conflict,<br/>or suspicious email: escalate" .-> H5
+  H2 -- "approve or edit" --> H3 --> X2
+  H2 -. "reject" .-> H5
+  X2 -- "wait: unchanged" --> H4 --> X3
+  C2 & C4 & H2 & H3 --> C5
+```
+
+**Where a person stays.** Every outbound message gets two named approvals: the analyst, then the
+senior. Every Settlement Core instruction is still submitted by the analyst. Escalations still go to
+a person. The copilot never sends, writes or approves anything (gates H1 and H2 in Part B).
+
+**To-be timing (A):**
+- **Assisted break:** about **6 min** of analyst hands-on time (2 min to review facts and the
+  citation, 3 min to edit and approve, 1 min to resolve). This matches the criteria sheet's worked
+  numbers.
+- **Out-of-slice or escalated breaks** stay at 13.5 min.
+
+## C4. The gap: what changes, what stays human
+
+| As-is step | To-be | Analyst time (A) | Stays human | Must be built | Feeds |
+|------------|-------|------------------|-------------|---------------|-------|
+| 1 Break flagged | Classified automatically; out-of-slice breaks go to the manual path | 0.5 → 0 | Out-of-slice breaks | Triage step with structured output | P3 coverage, Q1 |
+| 2 Read the SOP | Relevant SOP section retrieved and cited; conflicts flagged, not resolved | 3 → part of the 2-min review | Judging conflicting SOPs | SOP retrieval with citations | Q2, P2 (fewer precautionary escalations) |
+| 3 Check records | Facts gathered read-only into one view; SSI account masked | 5 → part of the 2-min review | Checking the facts | Read-only trade and SSI lookups, confirmation reading | P1 |
+| 4 Email the counterparty | Draft prepared; analyst approves or edits; senior four-eyes; all recorded | 3 → 3 (edit and approve) | **Both approvals**; tone and content | Drafting, masking, approval step, audit record | Q3, Q4, H1, H2, G3 |
+| 5 Resolve or escalate | Ticket prefilled; low-confidence cases escalate with a reason | 2 → 1 | **Batch submission**; every escalation decision | Escalation rules, ticket prefill | G2, O1 |
+| **Total** | | **13.5 → 6 min** on assisted breaks | | | P1, O2 |
+
+**What does not change, and why it matters for the value story:**
+- **Counterparty waiting time.** The copilot cannot make the other side reply faster. This is why P1
+  counts hands-on minutes, not elapsed time.
+- **Senior four-eyes review.** It is kept, but now leaves a real audit record instead of a cc. Senior
+  time is unchanged (**UNKNOWN** today).
+- **The Settlement Core batch.** It stays at 18:00 IST, submitted by people. Earlier triage gives
+  analysts more of the day before cut-off, which is our link to O1 (fewer breaks open after T+2).
+  This link is **A** until the pilot shows it.
+
+## C5. Open questions the maps raised
+
+| # | Question | Why it matters | Owner |
+|---|----------|----------------|-------|
+| Q1 | When the copilot drafts and the analyst approves, does that satisfy four-eyes, or is the senior review still required? | If the analyst's approval is enough for routine slice breaks, senior time is freed. That would be a large extra benefit, but **only if compliance agrees** | Compliance officer |
+| Q2 | How long does the senior's review take per email today? | Missing from both maps; needed for ROI v1 | Ops lead (time 10 samples) |
+| Q3 | What share of the 22 min elapsed is counterparty wait? | Validates the 13.5-min hands-on split (A1) | Our team: ticket timestamps vs activity log |
+| Q4 | How early in the day are slice breaks flagged, relative to the 18:00 batch? | Tests the "earlier triage → fewer T+2 opens" link | Settlement MI |
+| Q5 | Which SOP version wins when two conflict? | The to-be flags conflicts, but someone must own the answer | SOP owner (unknown) |
