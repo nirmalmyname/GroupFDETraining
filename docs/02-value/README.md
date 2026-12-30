@@ -1,15 +1,24 @@
-# 02-value — Success criteria sheet (Sprint 1, increment 1.4)
+# 02-value — Problem statement and success criteria (Sprint 1, increments 1.5 and 1.4)
 
 > **SYNTHETIC DATA.** Northbridge Securities and every number here are fictional, produced for the
 > FDE training role-play. Figures come from the role-played interviews in
 > [`../01-discovery/README.md`](../01-discovery/README.md) or are our own assumptions.
 
-**Status:** draft v1, written on Day 2 and to be confirmed with the client role-player on Day 3
-(increment 1.5).
-**Scope for now:** success criteria only. The process maps, value narrative, ROI model (1.6) and
-token and cost model (1.7) are added to this folder later.
+**Status:**
+- Problem statement: draft v1, Day 3. To be read to the client role-player in Lab 2.
+- Success criteria: draft v1, Day 2.
+
+**Not here yet:** the process maps, value narrative, ROI model (1.6) and token and cost model (1.7)
+are added to this folder later.
 
 **Contents**
+
+- **Part A — Problem statement (1.5)**
+  - [A1. The one-page statement](#a1-the-one-page-statement)
+  - [A2. Statement checks](#a2-statement-checks)
+  - [A3. Why "full automation" is out of scope](#a3-why-full-automation-is-out-of-scope)
+  - [A4. Client confirmation record](#a4-client-confirmation-record)
+- **Part B — Success criteria sheet (1.4)**
 
 1. [Rules we followed](#1-rules-we-followed)
 2. [The criteria sheet](#2-the-criteria-sheet)
@@ -22,6 +31,153 @@ token and cost model (1.7) are added to this folder later.
 9. [Open items before sign-off](#9-open-items-before-sign-off)
 
 ---
+
+# Part A — Problem statement (increment 1.5)
+
+Template from the Day 3 deck. The Client Lead holds the pen; each role added lines from its lens.
+Markers: **S** said · **M** measured · **A** assumed (key in Part B §1).
+
+## A1. The one-page statement
+
+**FOR** settlement analysts on Northbridge Securities' settlement operations desk. There are 18
+analysts across two shifts (**S**), handling about **1,200 trade breaks a day** (**S**, ops
+dashboard).
+
+**WHO NEED** to find out why a trade will not settle, agree the fix with the counterparty, and get
+any correction into the **18:00 IST** Settlement Core batch, with a named second person approving
+anything sent outside the firm.
+
+**TODAY**
+- Each break takes about **22 minutes** of ticket time (**S**, ticket timestamps, *to verify*).
+  Hands-on effort may be only **12–15 minutes**, with the rest spent waiting for the counterparty
+  (**S**, ops lead).
+- To work a break, an analyst checks four places (trade capture, SSI database, the confirmation PDF
+  and the ops wiki), follows SOPs that conflict in places, and drafts each counterparty email from
+  scratch (**S**, ops lead).
+- About **35% of breaks are escalated** (**S**, ticket tags), and about a third of those are
+  precautionary (**S**, ops lead).
+- **SSI mismatches and missing allocations** make up about 55% of breaks (**S**, ops lead; 48% in
+  the brief, **A**). Both are resolved the same way: check a reference record, then email.
+
+**CAUSING**
+- About **6% of breaks are still open after T+2** (**S**, ageing report). These become settlement
+  fails, with penalties, funding cost, client complaints and regulatory reporting.
+- The shorter settlement cycle leaves less time to fix each break, with the same headcount (**S**,
+  Head of Ops).
+- The four-eyes check leaves no audit trail; the only evidence is an email cc (**S**, compliance).
+- Full account numbers have leaked into outbound emails, with about **2 near-misses a quarter**
+  (**S**, compliance incident log).
+
+**WE WILL** cut analysts' hands-on time on the two most common break types. Analysts will receive
+the facts already gathered, a proposed resolution that cites the SOP section it relies on, and a
+draft message to approve, edit or reject. Every outbound message carries a recorded, named approval.
+
+**SCOPE IN**
+- **Break types:** SSI mismatch (28%) and missing or wrong allocation (20%) (brief shares).
+- **Systems:** **read-only** lookups in trade capture and the SSI database; the SOPs and runbooks
+  in the ops wiki; counterparty confirmations as files.
+- **Actions:** read the records, propose a resolution with an SOP citation, and draft the message
+  to the counterparty or investment manager. The analyst approves, edits or rejects it, and every
+  step is recorded in an audit trail.
+- **Users:** one team of day-shift analysts (about 9, **A**), with the rest of the desk as the
+  comparison group.
+
+**SCOPE OUT**
+- **The other four break types** (price or quantity mismatch, unmatched confirmation, insufficient
+  securities, corporate-action impact). These are later slices, and several are better served by a
+  rule or an alert (discovery §5.3).
+- **Any write into Settlement Core or its batch file.** Analysts keep preparing and submitting
+  instructions as they do today. To be revisited after the Sprint 3 security and architecture panels.
+- **Sending anything without a named analyst approval.** This is why "full automation" is out of
+  scope (A3).
+- **Changing the SOPs.** We cite SOPs and flag conflicts; resolving them is for the SOP owner.
+- **Changing SSI reference data or counterparty-side processes.**
+- **Real client data.** The pilot uses the synthetic data pack only.
+
+**ASSUMING** (each with a check)
+
+| # | Assumption | How we check | Owner · by |
+|---|------------|--------------|------------|
+| A1 | 22 min is the true handling time per break | Baseline check on ticket data, plus 10 timed tickets | Platform + Builder · Day 4 |
+| A2 | SSI and allocation breaks are 48–55% of volume | Count break types in the 300 historical tickets | Builder · Day 4 |
+| A3 | Analysts will trust proposals that cite the SOP | Ops lead tries 10 breaks in the Sprint 2 demo; Q3 drafts approved without edits | Client Lead · Day 11 |
+| A4 | Reviewing a draft takes 6–9 min, less than writing one | Time reviews in the Sprint 2 demo | Trust and Eval · Day 11 |
+| A5 | The loaded analyst cost is ₹12 a minute | Finance confirms | Client Lead · Day 4 |
+| A6 | The synthetic data pack reflects real break patterns | Ops lead reviews 20 sample breaks | Builder · Day 7 |
+
+**WITHIN** (constraints that cannot change)
+- **Four-eyes:** a named second person approves every outbound counterparty message before it is
+  sent (compliance).
+- **No autonomous writes to Settlement Core.** The core has no API: a batch file goes in at 18:00
+  IST and the response comes back by 20:00 IST (ops lead, core system owner).
+- **SSI data is confidential.** No full account numbers in messages, tickets, logs or traces
+  (compliance).
+- **Data stays in the approved region** (compliance; the region name is still unknown, owned by
+  information security).
+- **Read-only access** to trade capture and the SSI database.
+- **Counterparty emails are untrusted input:** they are free-form, with forwarded and pasted text.
+- Synthetic data only in the sandbox; no secrets in the repo.
+
+**MEASURED** (from Part B; full definitions in §4)
+
+| ID | Metric | Baseline | Floor → target | How measured |
+|----|--------|----------|----------------|--------------|
+| P1 | Net hands-on analyst minutes per break, review included (pilot slice) | 22 elapsed / 12–15 hands-on (**S**, to measure) | −20% → **−40%** | Weekly timed sample of 50 breaks |
+| O1 | Pilot-slice breaks open after T+2 | 6% desk-wide (**S**); slice baseline to measure | ≤ 5% → **≤ 4%** | Ageing report, pilot vs comparison group, weekly |
+| Q1 | Triage accuracy: break type and next step | New | 85% → **92%** | 40-case golden set, every release |
+| H1 | Outbound messages or core writes without a named approver | New | **0, always** | Audit log, every run |
+| H2 | Full account numbers in messages, logs or traces | ~2 near-misses a quarter (**S**) | **0, always** | Automated scan, every run |
+
+**CONFIRMED** — *pending.* To be read to the Head of Settlement Operations role-player in Day 3,
+Lab 2. The outcome is recorded in A4.
+
+## A2. Statement checks
+
+The "done when" checks from Day 3 Lab 1, and the deck's weak-vs-strong checks:
+
+| Check | Result |
+|-------|--------|
+| No solution or technology named in WE WILL | ✅ "facts already gathered, a proposed resolution, a draft to approve"; no tool, model or service named |
+| Every number has a source marker | ✅ All S or A; nothing is M until the baseline check runs |
+| Scope out stated plainly | ✅ Six items, including core writes and "full automation" |
+| Measures include unapproved writes at zero | ✅ H1 |
+| Assumptions and constraints listed separately | ✅ ASSUMING table vs WITHIN list |
+| Narrow slice, not "all breaks" | ✅ Two break types, read-only, one team |
+| Has a baseline (not "improve efficiency") | ✅ 22 min / 6% / 35% |
+| Names the risk (not "reduce risk") | ✅ Breaks open after T+2; account-number leaks |
+| Proposes, a person approves (not "automate all") | ✅ Approve / edit / reject, with a named approver |
+| Fits on one page | ✅ A1 only. A2–A4 are supporting material |
+
+## A3. Why "full automation" is out of scope
+
+Two-minute answer for the sponsor in Lab 2:
+
+1. **Compliance will not approve it.** Four-eyes on every outbound message and no autonomous core
+   writes are hard rules, not preferences.
+2. **The value is in the gathering, not the clicking.** The ops lead's walk-through shows the time
+   goes on four screens and a blank email. Taking that away while the analyst still approves gives
+   the time saving without the risk of paying to the wrong account.
+3. **The sponsor's own test is met:** "If it halves the time per break and I see fewer fails, I
+   don't care who clicks the button." P1 and O1 measure exactly that.
+4. **It keeps adoption possible.** The ops lead's team will use "a draft I'd be happy to sign"; they
+   would resist a replacement.
+
+## A4. Client confirmation record
+
+Filled in during Day 3, Lab 2.
+
+| Field | Value |
+|-------|-------|
+| Read to | Head of Settlement Operations (role-player) |
+| Also present | Ops team lead, compliance officer (role-players) |
+| Date | 2026-12-30 (Day 3) |
+| Outcome | ☐ Confirmed · ☐ Confirmed with changes · ☐ Rework |
+| Changes requested | _(write each one down; do not defend, explain)_ |
+| Revised version committed | _(commit hash)_ |
+
+---
+
+# Part B — Success criteria sheet (increment 1.4)
 
 ## 1. Rules we followed
 
