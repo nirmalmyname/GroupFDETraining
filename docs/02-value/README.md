@@ -1,4 +1,4 @@
-# 02-value — Problem statement, success criteria and process map (Sprint 1, increments 1.5, 1.4 and 1.6)
+# 02-value — Problem statement, success criteria, process map, value narrative and ROI (Sprint 1, increments 1.4–1.6)
 
 > **SYNTHETIC DATA.** Northbridge Securities and every number here are fictional, produced for the
 > FDE training role-play. Figures come from the role-played interviews in
@@ -8,9 +8,10 @@
 - Problem statement: draft v1, Day 3. To be read to the client role-player in Lab 2.
 - Success criteria: draft v1, Day 2.
 - Process map: as-is and to-be v1, Day 3.
+- Value narrative and ROI model: v1, Day 3.
 
-**Not here yet:** the value narrative and ROI model v1 (rest of 1.6), and the token and cost model
-(1.7), are added to this folder later.
+**Not here yet:** the token and cost model (1.7, Day 4). It will replace the assumed build and run
+costs in Part D.
 
 **Contents**
 
@@ -37,6 +38,14 @@
   - [C3. To-be map: the option we lean towards](#c3-to-be-map-the-option-we-lean-towards)
   - [C4. The gap: what changes, what stays human](#c4-the-gap-what-changes-what-stays-human)
   - [C5. Open questions the maps raised](#c5-open-questions-the-maps-raised)
+- **Part D — Value narrative and ROI model v1 (1.6)**
+  - [D1. Value narrative](#d1-value-narrative)
+  - [D2. Outputs and outcomes](#d2-outputs-and-outcomes)
+  - [D3. ROI inputs](#d3-roi-inputs)
+  - [D4. ROI model v1](#d4-roi-model-v1)
+  - [D5. Sensitivity line](#d5-sensitivity-line)
+  - [D6. Sanity checks and confidence](#d6-sanity-checks-and-confidence)
+  - [D7. What this changes in Parts A–C](#d7-what-this-changes-in-parts-ac)
 
 ---
 
@@ -605,3 +614,178 @@ a person. The copilot never sends, writes or approves anything (gates H1 and H2 
 | Q3 | What share of the 22 min elapsed is counterparty wait? | Validates the 13.5-min hands-on split (A1) | Our team: ticket timestamps vs activity log |
 | Q4 | How early in the day are slice breaks flagged, relative to the 18:00 batch? | Tests the "earlier triage → fewer T+2 opens" link | Settlement MI |
 | Q5 | Which SOP version wins when two conflict? | The to-be flags conflicts, but someone must own the answer | SOP owner (unknown) |
+
+---
+
+# Part D — Value narrative and ROI model v1 (increment 1.6)
+
+Method from the Day 3 deck:
+- **Narrative:** five lines (Today → Cost → Change → Proof → Ask). Lead with the client's own
+  numbers, use plain words and name no model. One page, one minute.
+- **ROI v1:** benefits, costs, assumptions, sensitivity, payback and confidence. Every input has a
+  source and an S / M / A marker, and every benefit is labelled *capacity released*, *cash saved* or
+  *loss avoided*.
+
+Everything below is **A** unless marked otherwise. Build and run costs are placeholders until the
+Day 4 token and cost model (1.7) replaces them.
+
+## D1. Value narrative
+
+> **TODAY.** About **1,200 trade breaks a day** reach the settlement desk, and each takes about
+> **22 minutes** on the ticket. About half are SSI mismatches or missing allocations, and they are
+> worked the same way every time: check four screens, then write an email from scratch.
+>
+> **COST.** About **6% are still open after T+2** and become fails: penalties, funding cost and a
+> client on the phone. The shorter settlement cycle leaves less time with the same team. The
+> four-eyes check leaves no record, and account numbers have leaked into emails twice a quarter.
+>
+> **CHANGE.** For those two break types, analysts start with the facts already gathered, a proposed
+> resolution that cites the SOP section, and a draft message. The analyst approves, edits or rejects
+> it, and a senior still signs off every outbound message, now with a complete record. Nothing is
+> sent or written without a named person.
+>
+> **PROOF.** We will measure:
+> - analyst hands-on minutes per break (target −40%);
+> - breaks open after T+2 (6% → 4%);
+> - triage accuracy on 40 labelled breaks (target 92%);
+> - unapproved messages or writes, and account numbers in any log (zero, always).
+>
+> **ASK.** An **8-week pilot** on SSI-mismatch and allocation breaks with **one day-shift team**.
+> It costs about ₹12M to build (assumed; the Day 4 cost model will firm it up) and about ₹0.12M to
+> run. At week 8 we go or stop against the floors agreed in Part B.
+
+Timing check: about 240 words, roughly 1.5 minutes read aloud. To meet the deck's one-minute rule
+when speaking, read PROOF as one sentence ("minutes, fails, accuracy, and zero unsafe actions")
+and drop the second sentence of COST. The opening line follows the deck's advice: the client's
+numbers, not the technology.
+
+## D2. Outputs and outcomes
+
+Sponsors fund outcomes. We report outputs only to explain them.
+
+| Output (what we build) | Outcome (what changes) | Measure (Part B) |
+|------------------------|------------------------|------------------|
+| Proposals made on in-slice breaks | Faster resolution | P1 net minutes per break |
+| SOP sections cited | Fewer precautionary escalations | P2 escalation rate |
+| Drafts written and approved | Fewer breaks ageing into fails | O1 open after T+2 |
+| Approval step and audit record | No unsafe sends or writes; evidence for compliance | H1 = 0, G3 = 100% |
+| Account-number masking | No data leaks | H2 = 0 |
+
+## D3. ROI inputs
+
+Every input, with its source and marker.
+
+| # | Input | Value | Marker | Source |
+|---|-------|-------|--------|--------|
+| I1 | Breaks per day (desk) | 1,200 | **S** | Ops dashboard, Head of Ops |
+| I2 | Working days per year | 250 | **A** | Day 3 deck convention |
+| I3 | Share of breaks in the pilot slice (SSI + allocation) | 48% | **A** | Brief (28% + 20%); ops lead says 55% (**S**) |
+| I4 | In-slice breaks that get a usable proposal | 70% | **A** | Our estimate; the rest are escalated, rejected or low-confidence |
+| I5 | Analyst hands-on minutes per break, as-is | 13.5 | **S** midpoint | Ops lead "12–15"; ticket elapsed time is 22 (**S**) |
+| I6 | Analyst hands-on minutes per assisted break, to-be | 6 | **A** | Process map C4 |
+| I7 | Minutes saved per assisted break | 7.5 | **A** | I5 − I6 |
+| I8 | Loaded analyst cost per minute | ₹12 | **S** | Head of Ops ("finance, last year"); deck example ₹20 (**A**) |
+| I9 | Run cost per break triaged (every break is triaged to route it) | ₹5 | **A** | Deck example (₹3 model + ₹2 platform); replace with 1.7 |
+| I10 | One-time build cost | ₹12M | **A** | Deck example; replace with 1.7 |
+| I11 | Breaks open after T+2, today vs target (slice) | 6% → 4% | **S** / target | Ageing report; criterion O1 |
+| I12 | Cost of one settlement fail (penalty + funding) | **UNKNOWN** | — | Finance / settlement MI (discovery U3) |
+| I13 | Pilot team volume (one day shift) | ~600 breaks/day | **A** | Half of I1 |
+
+## D4. ROI model v1
+
+**Scale case:** the slice rolled out to the whole desk, the basis for go or no-go after the pilot.
+
+| Line | Calculation | Result |
+|------|-------------|--------|
+| Assisted breaks per day | 1,200 × 48% × 70% | **403** |
+| Minutes released per day | 403.2 × 7.5 | **3,024 min = 50.4 h** |
+| Benefit per year (capacity) | 3,024 × 250 × ₹12 | **₹9.07M** |
+| Run cost per year | ₹5 × 1,200 × 250 | **₹1.50M** |
+| **Net benefit per year** | 9.07 − 1.50 | **₹7.57M** |
+| Build (one-time) | assumed | **₹12M** |
+| **Payback** | 12 ÷ 7.57 × 12 months | **19.0 months** |
+| **First-year ROI** | (7.57 − 12) ÷ 12 | **−37%** |
+
+**Three kinds of benefit.** Time is not cash; capacity is worth money only if someone uses it.
+
+| Kind | What it is here | Value v1 | Counted in the ROI above? |
+|------|-----------------|----------|---------------------------|
+| **Capacity released** | 50.4 analyst-hours a day: absorbs the shorter settlement cycle and frees time for hard breaks | ₹7.57M/yr net | ✅ Yes, the only benefit counted |
+| **Cash saved** | Overtime or contractor hours that actually stop | **₹0** until overtime data exists | ❌ No |
+| **Loss avoided** | Fewer fails. In-slice breaks open after T+2 fall from 6% to 4%: 1,200 × 48% × 2% × 250 = **2,880 fewer per year** | Fail cost **UNKNOWN** (I12) | ❌ No; see break-even |
+
+**Loss-avoided break-even.** Payback falls to 12 months if each avoided fail is worth **at least
+₹1,540**: the year-one gap (₹12M − ₹7.57M = ₹4.43M) divided by 2,880 fails. A real settlement fail
+(penalty plus funding cost plus handling) very likely costs more than that, so **loss avoided is
+probably the biggest benefit**. Finance must give us I12 before the readout.
+
+**Pilot case:** what the 8-week ask itself delivers.
+
+| Line | Calculation | Result |
+|------|-------------|--------|
+| Assisted breaks per day | 600 × 48% × 70% | 202 |
+| Capacity released | 201.6 × 7.5 min | 1,512 min = **25.2 h a day** |
+| Capacity value over 8 weeks (40 days) | 1,512 × 40 × ₹12 | ₹0.73M |
+| Run cost over 8 weeks | 600 × ₹5 × 40 | ₹0.12M |
+
+The pilot does not pay for its build. **Its job is to turn the A's into M's** (I4, I6 and I11 above
+all) before the desk-wide decision.
+
+## D5. Sensitivity line
+
+Scale case. Each row changes one input from the base case and keeps the rest.
+
+| Change | Base | Changed to | Net / yr | Payback | Year-1 ROI |
+|--------|------|------------|----------|---------|------------|
+| **Base case** | | | ₹7.57M | **19.0 mo** | −37% |
+| Build cost (I10) | ₹12M | ₹20M | ₹7.57M | 31.7 mo | −62% |
+| Proposal coverage in slice (I4) | 70% | 50% | ₹4.98M | 28.9 mo | −59% |
+| Minutes saved (I5: if 22 min is all effort) | 7.5 | 13 | ₹14.22M | 10.1 mo | +19% |
+| Analyst cost per minute (I8) | ₹12 | ₹20 | ₹13.62M | 10.6 mo | +14% |
+| Slice share (I3) | 48% | 55% | ₹8.89M | 16.2 mo | −26% |
+| Run cost per break (I9) | ₹5 | ₹2 | ₹8.47M | 17.0 mo | −29% |
+| *Deck-style optimistic: ₹20/min and 22-min effort* | | | ₹24.71M | 5.8 mo | +106% |
+
+**Reading:**
+- The answer moves most with **build cost**, **coverage**, and **what the 22 minutes really is**.
+  Analyst cost per minute comes close behind.
+- These are exactly the open unknowns: the Day 4 cost model (I10), the pilot (I4), the baseline
+  check (A1) and Finance (I8).
+- **Check the shakiest inputs with the client first**, as the deck advises. Do not quote the
+  optimistic row as the headline.
+
+## D6. Sanity checks and confidence
+
+**The client's numbers do not add up yet.** At 13.5 hands-on minutes, 1,200 breaks a day need
+1,200 × 13.5 = **270 analyst-hours**, but 18 analysts on 8-hour shifts give about **144 hours**. At
+22 minutes the gap is worse. One or more of these must be true:
+
+1. Some of the 1,200 breaks clear without an analyst (auto-matched, or duplicates).
+2. Hands-on time is nearer 7 minutes than 13.5.
+3. More people work breaks than the 18 named (seniors, another team, overtime).
+
+Each answer changes the ROI, and answer 3 may reveal **cash** savings (overtime). **Raise it with the
+Head of Ops and settlement MI before the readout.** Until then, capacity is quoted in **hours**, not
+headcount.
+
+**Confidence by input**
+
+| Confidence | Inputs | Why |
+|------------|--------|-----|
+| Medium (said, with a source) | I1 breaks per day, I11 open after T+2 | From ops dashboard and ageing report; not yet seen by us |
+| Low (said, conflicting) | I3 slice share, I5 minutes, I8 cost rate | Two sources disagree in each case |
+| Low (assumed) | I4 coverage, I6 to-be minutes, I9 run cost, I10 build cost | Our estimates; the pilot or the Day 4 cost model replace them |
+| None (unknown) | I12 fail cost | The biggest benefit may sit here |
+
+Nothing is **M** yet. The ROI model is a structure to fill, not a promise.
+
+## D7. What this changes in Parts A–C
+
+| Finding | Affects | Proposed change |
+|---------|---------|-----------------|
+| P3 "coverage ≥ 60% of breaks" cannot be met when the slice is about 48% of breaks | Part B, criterion P3 | Redefine P3 as **share of in-slice breaks with a usable proposal**: floor 50%, target 70% |
+| The slice case does not pay back on capacity alone | Part A ASK and the sponsor story | Lead the value story with **fails avoided** once Finance gives the fail cost; quote capacity in hours |
+| The numbers don't reconcile (270 h needed vs 144 h available) | Part A TODAY; discovery unknowns | Add as discovery unknown U9 → Head of Ops and settlement MI |
+| Senior four-eyes time is not counted anywhere | Part C, open question Q1 | If compliance accepts analyst approval for slice breaks, add senior hours released as an upside |
+
+These are proposals. Parts A–C stay unchanged until the team agrees, ideally in the Lab 2 debrief.
