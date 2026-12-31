@@ -1,4 +1,4 @@
-# 03-options — Solution options and cost model (Sprint 1, increments 1.7 and 1.8)
+# 03-options — Solution options, cost model and trade-off matrix (Sprint 1, increments 1.7 and 1.8)
 
 > **SYNTHETIC DATA.** Northbridge and every number here are fictional. Evidence comes from
 > [`../01-discovery/README.md`](../01-discovery/README.md),
@@ -9,7 +9,10 @@
 - Day 4 Try it 1 (spectrum placement) is done.
 - Token cost model for options A (Bedrock Knowledge Bases), B (Bedrock Flows) and C (Bedrock Agents) is
   done (1.7, token costs only).
-- Next: the Pricing Calculator estimates (Try it 3) and the Day 5 trade-off matrix (1.8).
+- Day 5 weights (four stakeholder sets plus the agreed set), scored matrix, sensitivity and recommendation
+  (1.8) are done.
+- Still to do: the evidence sprint on ten breaks (Day 5 Lab 2) and the Pricing Calculator estimates
+  (Day 4 Try it 3).
 
 **Contents**
 
@@ -18,6 +21,10 @@
 3. [The placement we are least sure of](#3-the-placement-we-are-least-sure-of)
 4. [What this means for options A, B and C](#4-what-this-means-for-options-a-b-and-c-input-to-day-5)
 5. [Token cost model on Bedrock: KB (A), Flows (B), Agents (C)](#5-token-cost-model-on-bedrock-knowledge-bases-a-flows-b-agents-c-increment-17)
+6. [Weights from the stakeholders (Day 5 Lab 1)](#6-weights-from-the-stakeholders-day-5-lab-1)
+7. [The scored matrix (Day 5 Lab 3)](#7-the-scored-matrix-day-5-lab-3)
+8. [Does the ranking survive other weights? (Day 5 Lab 4)](#8-does-the-ranking-survive-other-weights-day-5-lab-4)
+9. [Recommendation](#9-recommendation)
 
 ---
 
@@ -290,3 +297,190 @@ Also open:
 - whether prompt caching is supported for each service and model;
 - email size (emails are not generated yet);
 - whether we enable Agents session memory.
+
+---
+
+## 6. Weights from the stakeholders (Day 5 Lab 1)
+
+**Method (Day 5 deck):** weights come from the client's priorities, not ours. Each set sums to 100
+and is **locked before scoring**. Other sets are tested openly afterwards, never tuned to the totals.
+
+**Gates come before weights.** The hard gates in the criteria sheet are pass / fail, not weighted:
+- H1: no message or write without a named approver;
+- H2: no full account numbers in logs;
+- H3: data stays in the approved region.
+
+| Gate | A · Knowledge Bases | B · Flows | C · Agents |
+|------|---------------------|-----------|------------|
+| H1 named approver before any send or write | ✅ Sends and writes nothing | ✅ The flow ends at a draft; the analyst approves in the ops console | ✅ Possible: `submit_for_approval` with user confirmation (return of control) |
+| H2 no full account numbers | ✅ Reads SOPs only | ✅ Masked in the Lambda lookup before any prompt node | ✅ Possible: masked in the action-group Lambda; traces need checking too |
+| H3 approved region only | ✅ Configurable | ✅ Configurable | ✅ Configurable (check that the agent's model is available in-region) |
+
+All three can pass, so all three are scored. How *hard* each gate is to hold shows up under
+Security.
+
+### 6.1 Four stakeholder weight sets
+
+**Synthetic role-play elicitation.** W1–W3 come from the Day 2 interviews. W4 is a **proxy**: the
+enterprise architect and information security have not been interviewed yet, so their weights are
+inferred from the stakeholder map and the brief (marked **A**).
+
+| Set | Fit | Cost | Feasibility | Adoption | Security | Why, in their words |
+|-----|-----|------|-------------|----------|----------|---------------------|
+| **W1 Head of Settlement Ops** (sponsor) | **40** | 20 | 15 | 10 | 15 | "Halve the time per break", "fewer fails". He pays and judges the pilot on outcomes. Cost per break matters to him; risk only as "no new risk" |
+| **W2 Ops team lead** | 25 | 10 | 15 | **35** | 15 | "A draft I'd be happy to sign", "my analysts decide". Her worry is a "headcount play". She cares whether her team will use it, not about price |
+| **W3 Compliance officer** | 20 | 10 | 15 | 15 | **40** | "Nothing goes to a counterparty without four eyes"; a full account number in a log is a hard no. Security dominates |
+| **W4 Enterprise architect + InfoSec** (proxy, **A**) | 20 | 15 | **30** | 10 | 25 | "Which approved platform is this on?", "where does the data go?". Standard integration patterns and data exposure first |
+
+### 6.2 The agreed set (locked before scoring)
+
+| Fit | Cost | Feasibility | Adoption | Security |
+|-----|------|-------------|----------|----------|
+| **30** | **15** | **20** | **15** | **20** |
+
+Reasons:
+- **Fit 30:** the sponsor funds outcomes, and Fit is the only criterion tied directly to the success
+  criteria (P1, O1, Q1). It is the deck's usual starting point and lies between the sponsor (40) and
+  the others (20–25).
+- **Security 20:** compliance is the gatekeeper, but the non-negotiables are already **gates**
+  (above). Weighting security at W3's 40 would count the same risk twice.
+- **Feasibility 20:** 22 program days, one team, and a batch-only core. An option we cannot finish is
+  worth nothing at the Sprint 2 gate.
+- **Adoption 15:** the ops lead's concern is real and is scored with interview evidence. The
+  draft-and-approve design already answers much of it.
+- **Cost 15:** the token cost model shows $0.017–0.093 a break, against about ₹162 of analyst time.
+  Run cost is unlikely to decide this; build cost is still unknown.
+
+## 7. The scored matrix (Day 5 Lab 3)
+
+**Scale (deck anchors):**
+- **Fit:** 1 barely moves the metrics · 5 meets or beats every target.
+- **Cost:** 1 highest of the three · 5 lowest.
+- **Feasibility:** 1 needs skills or tools we lack · 5 we can build it comfortably.
+- **Adoption:** 1 users would resist · 5 users would pull it in.
+- **Security:** 1 large open risks · 5 risks small and controlled.
+
+Each option is scored **as we would build it** (sections 4–5), not as its label. **G** marks a
+guess, with how to check it.
+
+| Criterion | A · Knowledge Bases | B · Flows | C · Agents |
+|-----------|---------------------|-----------|------------|
+| **Fit** | **2.** It only shortens "read the SOP" (3 of 13.5 hands-on min, process map C2). Even removing that step entirely saves 22%; realistically about 11%, because the analyst still reads the answer. That is **below the P1 floor (−20%)**. It does not touch the four screens or the blank email. It helps P2 (precautionary escalations) and Q2 (citations) | **4.** Gathers facts, cites SOPs and drafts for the types it covers: 13.5 → 6 min per assisted break (C4). 76% of volume is on rung 3 (Try it 1). At 60% coverage the net saving is about 33%, above the floor but below the −40% target (value doc, Part B §6). The 8% vague breaks escalate | **4 (G).** Same human touchpoints as B (C3). It may also work some vague or multi-cause breaks (8%), but Try it 1 found no break type that needs it. Its accuracy varies more run to run. *Check:* run the Sprint 2 ten-break comparison |
+| **Cost** | **5 (G on build).** Lowest build: managed KB plus a chat UI. Run $800 a month (§5) | **4.** **Lowest run** cost: $460 a month, ₹1.48 a break (§5). Build is moderate: a flow, 3–4 prompt nodes and two Lambdas | **1.** Highest run cost: $2,444 a month, **5.3× B**, and ₹7.87 a break, above the ROI's ₹5 placeholder. Highest build and test cost (trajectory evals, prompt tuning) |
+| **Feasibility** | **5.** A managed service the brief builds anyway (increment 2.3); few moving parts | **4.** Flows, Lambda nodes and a KB node are standard. Approval sits outside the flow in the ops console. Our skeleton's fixed-edge graph maps onto it step for step (§4) | **3 (G).** Action groups, user confirmation, KB association and the rationale behaviour all need tuning. It is non-deterministic, so it needs trajectory evals (4.2). *Check:* how quickly a seat holder gets one break through end to end |
+| **Adoption** | **3.** Useful for new joiners (3-month ramp; a third of escalations are precautionary). But the ops lead asked for "the four-screen part and a draft", and A gives neither. The sponsor will not see the time halved | **4.** Matches what each stakeholder said they would accept: a draft the analyst signs, with analysts deciding (ops lead); draft-and-approve with an audit trail (compliance); human approval if time drops (sponsor). Not 5 until analysts try it (assumption A3) | **3 (G).** The same draft experience as B, but less predictable ("why did it look there?"). It fuels the "headcount play" fear, and the gatekeeper has to accept an autonomous loop. *Check:* ops lead reaction in the Sprint 2 demo |
+| **Security** | **5.** Read-only SOP Q&A, with no SSI access and nothing outbound. The remaining risk is a poisoned or outdated SOP (threat seed), mitigated by citations | **4.** Reads confidential SSI (masked in the Lambda), and drafts go out only after approval. A **fixed path** means injected email text can only affect the extract and draft nodes; it cannot choose tools | **2.** The agent chooses its tools, so **prompt injection through counterparty email can steer tool use** (excessive agency, OWASP LLM). The trace and scratchpad must also be kept free of account numbers. Manageable with narrow read-only action groups and user confirmation, but the open risks are larger than A or B (the deck's own example cell) |
+
+### 7.1 Weighted totals (agreed weights 30 / 15 / 20 / 15 / 20)
+
+| Option | Fit ×30 | Cost ×15 | Feas ×20 | Adopt ×15 | Sec ×20 | **Total** |
+|--------|---------|----------|----------|-----------|---------|-----------|
+| A · Knowledge Bases | 2 | 5 | 5 | 3 | 5 | **3.80** |
+| **B · Flows** | 4 | 4 | 4 | 4 | 4 | **4.00** |
+| C · Agents | 4 | 1 | 3 | 3 | 2 | **2.80** |
+
+Total = Σ (score × weight) ÷ 100.
+
+**A challenge we put to ourselves** (Day 5 Lab 5, "all threes"): B's row is flat 4s. Each 4 has its
+own evidence above, and no B cell is a guess. B is the only option with **no criterion below 4**,
+while A and C each have a weak point (Fit 2; Cost 1 and Security 2). The flat row is a finding, not
+a lazy score.
+
+## 8. Does the ranking survive other weights? (Day 5 Lab 4)
+
+| Weight set (Fit, Cost, Feas, Adopt, Sec) | A | B | C | Leader |
+|------------------------------------------|---|---|---|--------|
+| **Agreed: 30, 15, 20, 15, 20** | 3.80 | **4.00** | 2.80 | **B** by 0.20 |
+| W1 Head of Settlement Ops: 40, 20, 15, 10, 15 | 3.60 | **4.00** | 2.85 | **B** by 0.40 |
+| W2 Ops team lead: 25, 10, 15, 35, 15 | 3.55 | **4.00** | 2.90 | **B** by 0.45 |
+| W3 Compliance officer: 20, 10, 15, 15, 40 | **4.10** | 4.00 | 2.60 | **A vs B: tie** (0.10) |
+| W4 Enterprise architect + InfoSec (proxy): 20, 15, 30, 10, 25 | **4.20** | 4.00 | 2.65 | **A** by 0.20 |
+| Deck stress test, cost-heavy: 10, 40, 20, 15, 15 | **4.40** | 4.00 | 2.15 | **A** by 0.40 |
+
+**Reading:**
+1. **The leader changes with reasonable weights**, and the deck says we must say so. B leads for the
+   sponsor, the ops lead and the agreed set. A ties for compliance and leads for the
+   architect/InfoSec proxy and the cost-heavy test.
+2. **The B-vs-A decision reduces to one rule.** With these scores, **B beats A whenever
+   3 × Fit weight + 2 × Adoption weight > 100.**
+
+   | Set | 3 × Fit + 2 × Adoption | Leader |
+   |-----|------------------------|--------|
+   | Agreed | 120 | B |
+   | W1 | 140 | B |
+   | W2 | 145 | B |
+   | W3 | 90 | A |
+   | W4 | 80 | A |
+
+   The debate is really about **how much the client cares about moving the success criteria**.
+3. **C never leads.** It comes **last under every weight set above**. Its Fit 4 is outweighed by
+   Cost 1 and Security 2 everywhere. Even a fit-only extreme (60, 10, 10, 10, 10) only lifts it
+   above A (3.30 vs 3.00), never above B (4.00).
+4. **The sensitive cell is A's Fit (2).** Raising it to 3 makes A tie or beat B under the agreed
+   weights (4.10). So **this one cell needs the strongest evidence**. It rests on the process map: A
+   cannot shorten the four screens or the blank email, and even removing all SOP reading saves at
+   most 22%, about 11% realistically, below the P1 floor. The Lab 2 evidence sprint should test it
+   directly.
+
+## 9. Recommendation
+
+*(The deck suggests a separate `recommendation.md`. It is kept here at the user's request, in the
+deck's format.)*
+
+**PREFERRED: Option B — deterministic workflow on Bedrock Flows, with a Bedrock Knowledge Base as a
+component for SOP citations. Weighted total 4.00 against 3.80 (A) and 2.80 (C), on the agreed
+weights.**
+
+**BECAUSE:**
+1. **It is the only option that clears the P1 floor at a manageable risk.**
+   - Analyst time on an assisted break falls from 13.5 to about 6 minutes (process map C4), a net
+     ~33% at 60% coverage.
+   - A tops out around 11–22%, below the −20% floor.
+   - C reaches B's fit only at far higher cost and risk.
+2. **It matches what every interviewed stakeholder said they would accept.** The ops lead wants "the
+   four-screen part and a draft I'd be happy to sign". Compliance wants draft-and-approve with a
+   named approver and an audit trail. The sponsor will accept human approval "if it halves the time".
+   The fixed path makes the four-eyes and masking gates (H1, H2) easy to **show**, not just claim.
+3. **It is the cheapest option to run and fits the work.**
+   - $460 a month in tokens (₹1.48 a break), against $800 for A and $2,444 for C (§5).
+   - Try it 1 found that 76% of volume follows a fixed path and that **no break type needs an
+     agent**.
+   - Using A's knowledge base inside B keeps A's best feature (cited SOP answers) at almost no extra
+     cost.
+
+**RISKS still open, and how we check them:**
+
+| Risk | Check |
+|------|-------|
+| B may not reach the −40% P1 target at 60% coverage (it reaches ~33%) | The lever is coverage (P3, re-scoped to the slice; value doc D7). Measure it in the Sprint 2 ten-break run |
+| Messy breaks (8% vague, multi-cause) fall outside the fixed path | They escalate to a person by design. Track the escalation rate (P2) and required-escalation recall (G2) |
+| Scores rest on said (S) and assumed (A) inputs; no spike run yet | Day 5 Lab 2: hand-label ten breaks across all six types and run B's classify prompt. Log prompt, result and tokens in a spike log. Treat ten as a signal, not a rate |
+| The ranking flips under compliance and architect weights | Present the sensitivity table (§8) openly. Interview the architect and InfoSec to replace the W4 proxy |
+| The brief's Sprint 2 increments ask for a LangGraph agent | Record the decision: B's workflow can be built as a fixed-edge graph (our skeleton) or as a Flow. Decide with the Solution Architect before Sprint 2 |
+
+**WE WOULD CHOOSE DIFFERENTLY** (one condition of each kind, as the deck asks):
+- **Choose A** if a **priority** changes: the sponsor adopts compliance- or architect-style weights
+  (security ≥ 35, or feasibility ≥ 30) so that **3 × Fit + 2 × Adoption ≤ 100**, and accepts a
+  pilot that informs analysts rather than one that halves handling time.
+- **Choose C** if a **fact** changes: the evidence sprint or the Sprint 2 run shows that **more than
+  about 20% of in-slice breaks** do not fit a fixed path (multi-cause, vague, cross-system). Then B's
+  coverage stalls below the P1 floor and an agent's flexibility becomes worth its 3–5× token cost.
+- **Choose C, or widen B,** if a **constraint** changes: Settlement Core opens an API, or compliance
+  accepts analyst approval of a copilot draft as four-eyes (process map C5, Q1). Either makes richer
+  actions worth automating behind an approval gate.
+- **Choose A first as a stepping stone** if a **constraint** tightens: InfoSec does not clear SSI data
+  for model prompts in time. A needs no SSI access and can go live while B's data path is approved.
+
+**Three-minute pitch** (Day 5 Lab 6, five beats):
+1. **Answer:** a fixed-step workflow on Bedrock Flows that gathers the facts, cites the SOP and
+   drafts the message, with the analyst approving every send.
+2. **Why:** it is the only option that clears the time-saving floor without new risk, it is what
+   your ops lead and compliance officer said they would accept, and it is the cheapest to run.
+3. **Evidence:**
+   - 13.5 → 6 analyst minutes per assisted break;
+   - ₹1.48 a break in tokens, against about ₹162 of analyst time;
+   - 76% of breaks follow a fixed path.
+4. **Risks:** it may land at about a third faster rather than half; messy breaks still go to people;
+   our numbers are mostly said, not yet measured.
+5. **What changes it:** if security or feasibility outweigh time saved, start with the knowledge-base
+   copilot. If more than a fifth of breaks don't fit fixed steps, move to an agent.
