@@ -41,6 +41,13 @@ class TradeBreak(BaseModel):
 
 
 class Trade(BaseModel):
+    """A booked trade from trade capture (data/trades.csv).
+
+    ``trade_type``: ``single``; ``block`` (a parent order to be split); or ``allocation`` (a child
+    of a block, booked to one fund account). Allocations of a block should sum to its quantity.
+    For bonds, ``quantity`` is face value and ``notional = quantity * price / 100``.
+    """
+
     trade_id: str
     counterparty_id: str
     instrument: str
@@ -51,6 +58,14 @@ class Trade(BaseModel):
     currency: str
     trade_date: date
     settlement_date: date
+    trade_type: Literal["single", "block", "allocation"] = "single"
+    parent_trade_id: str | None = None
+    account_id: str | None = None
+    instrument_name: str | None = None
+    notional: float | None = None
+    settlement_cycle: str | None = None
+    trader_id: str | None = None
+    book: str | None = None
 
 
 class SSI(BaseModel):
@@ -63,6 +78,12 @@ class SSI(BaseModel):
     bic: str
     account_number: str
     currency: str
+    lei: str | None = None
+    country: str | None = None
+    effective_from: date | None = None
+    last_changed_on: date | None = None  # SOP-001: escalate if changed in the last 5 business days
+    classification: str = "CONFIDENTIAL"
+    data_owner: str | None = None
 
 
 class TriageResult(BaseModel):

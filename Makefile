@@ -1,4 +1,4 @@
-.PHONY: install dev-api dev-web test lint format eval check
+.PHONY: install dev-api dev-web dev-web-studio test lint format eval data check
 
 install:          ## install backend + frontend dependencies
 	cd backend && uv sync
@@ -23,6 +23,9 @@ format:
 test:
 	cd backend && uv run pytest
 	cd frontend && npm test
+
+data:             ## regenerate the synthetic data pack in data/ (deterministic)
+	cd backend && uv run sdc-gen-data
 
 eval:             ## offline eval over the golden set
 	cd backend && uv run python evals/run_evals.py

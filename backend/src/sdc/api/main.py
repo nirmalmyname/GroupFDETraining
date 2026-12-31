@@ -9,7 +9,7 @@ from sdc import __version__
 from sdc.api.schemas import HealthResponse, RunView
 from sdc.api.service import ConflictError, CopilotService, NotFoundError
 from sdc.config import Settings, get_settings
-from sdc.domain.models import Decision, TradeBreak
+from sdc.domain.models import BreakStatus, Decision, TradeBreak
 from sdc.observability.logging import configure_logging
 
 router = APIRouter(prefix="/api")
@@ -30,8 +30,9 @@ def health(service: Service) -> HealthResponse:
 
 
 @router.get("/breaks")
-def list_breaks(service: Service) -> list[TradeBreak]:
-    return service.deps.store.list_breaks()
+def list_breaks(service: Service, status: BreakStatus | None = None) -> list[TradeBreak]:
+    """Newest first. ``?status=open`` returns today's queue only."""
+    return service.deps.store.list_breaks(status)
 
 
 @router.get("/breaks/{break_id}")
